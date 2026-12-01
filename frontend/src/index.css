@@ -62,8 +62,8 @@
   /* Archivo's width axis does the typographic work: wide for headline figures, narrow for dense columns. */
   .fig-wide {
     font-variant-numeric: tabular-nums;
-    font-stretch: 116%;
-    letter-spacing: -0.01em;
+    font-stretch: 100%;
+    letter-spacing: -0.015em;
   }
   .fig-narrow {
     font-variant-numeric: tabular-nums;
