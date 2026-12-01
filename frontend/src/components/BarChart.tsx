@@ -145,6 +145,8 @@ export function RankBars({
   const min = Math.min(0, ...values)
   const span = max - min || 1
   const zero = ((0 - min) / span) * 100
+  // When one row is the stock being viewed, the others step back so it reads at a glance.
+  const focus = rows.some((r) => r.highlight)
   return (
     <div role="list" aria-label={label} className="flex flex-col">
       {rows.map((row) => (
@@ -154,10 +156,15 @@ export function RankBars({
           tabIndex={onRowClick ? 0 : undefined}
           onClick={onRowClick ? () => onRowClick(row.id) : undefined}
           onKeyDown={onRowClick ? (e) => e.key === 'Enter' && onRowClick(row.id) : undefined}
-          className={cn('grid grid-cols-[104px_1fr] items-center gap-2 rounded px-1 py-1', onRowClick && 'cursor-pointer hover:bg-raised')}
+          className={cn(
+            'grid grid-cols-[104px_1fr] items-center gap-2 rounded-md px-1.5 py-1',
+            row.highlight && 'bg-raised inset-ring inset-ring-line-strong',
+            onRowClick && 'cursor-pointer hover:bg-raised',
+          )}
         >
-          <span className={cn('truncate text-[12px]', row.highlight ? 'font-semibold text-accent' : 'text-muted')} title={row.label}>
-            {row.label}
+          <span className={cn('flex min-w-0 items-center gap-1.5 text-[12px]', row.highlight ? 'font-semibold text-fg' : 'text-muted')} title={row.label}>
+            {row.highlight && <span className="h-3 w-[3px] shrink-0 rounded-full bg-fg" aria-hidden />}
+            <span className="truncate">{row.label}</span>
           </span>
           <div className="flex min-w-0 flex-col gap-0.5">
             {series.map((s, i) => {
@@ -176,10 +183,13 @@ export function RankBars({
                 <div key={s.name} className="relative h-3.5">
                   <div
                     className="absolute inset-y-[2px] rounded-[2px]"
-                    style={{ left: `${left}%`, width: `max(${size}%, 2px)`, background: s.color, opacity: row.highlight ? 1 : 0.72 }}
+                    style={{ left: `${left}%`, width: `max(${size}%, 2px)`, background: s.color, opacity: !focus || row.highlight ? 1 : 0.32 }}
                   />
                   <span
-                    className={cn('num absolute top-0 text-[10px] leading-[14px] whitespace-nowrap', labelInside ? 'text-app' : 'text-muted')}
+                    className={cn(
+                      'num absolute top-0 text-[10px] leading-[14px] whitespace-nowrap',
+                      labelInside ? (row.highlight || !focus ? 'text-app' : 'text-fg') : row.highlight ? 'font-semibold text-fg' : 'text-muted',
+                    )}
                     style={labelInside ? { right: `${100 - left - size + 0.8}%` } : { left: `calc(${left + size}% + 4px)` }}
                   >
                     {format(value)}
