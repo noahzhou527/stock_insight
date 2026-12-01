@@ -10,6 +10,7 @@ import { DataTable } from '@/components/DataTable'
 import { InfoTip } from '@/components/InfoTip'
 import { ChangeText, ErrorState } from '@/components/states'
 import { Segmented, Skeleton } from '@/components/ui'
+import { cn } from '@/lib/utils'
 import { DASH, formatAmount, formatMoneyShort, formatPct, formatPrice, formatTime, isNum } from '@/lib/format'
 import { rankingsRoute } from './router'
 import { metricDir, RANK_METRICS, type Dir, type RankingsSearch, type RankMetric, type RankSort } from './search'
@@ -57,7 +58,7 @@ export function RankingsPage() {
         meta: { width: 44 },
         cell: ({ row, table }) => {
           const position = table.getSortedRowModel().rows.findIndex((r) => r.id === row.id)
-          return <span className="num text-subtle">{position + 1}</span>
+          return <span className={cn('fig-narrow', position < 3 ? 'font-semibold text-accent' : 'text-subtle')}>{position + 1}</span>
         },
       },
       {
@@ -67,11 +68,11 @@ export function RankingsPage() {
         cell: ({ row }) => (
           <span className="inline-flex items-center gap-2">
             <span className="font-medium text-fg">{row.original.name ?? DASH}</span>
-            <span className="num text-[12px] text-subtle">{row.original.symbol}</span>
+            <span className="fig-narrow text-[12.5px] text-subtle">{row.original.symbol}</span>
           </span>
         ),
       },
-      { id: 'group', header: '赛道', accessorFn: (r) => r.group, cell: ({ getValue }) => <span className="text-[12px] text-muted">{getValue()}</span> },
+      { id: 'group', header: '赛道', accessorFn: (r) => r.group, cell: ({ getValue }) => <span className="text-[12.5px] text-muted">{getValue()}</span> },
       numeric('price', '最新价', (r) => formatPrice(r.price, 'CNY')),
       numeric('change_pct', '涨跌幅', (r) => <ChangeText value={r.change_pct}>{formatPct(r.change_pct)}</ChangeText>),
       numeric('amount', '成交额', (r) => formatAmount(r.amount, 'CN')),
@@ -86,7 +87,7 @@ export function RankingsPage() {
       numeric('quarter_profit', '季度净利润', (r) => (
         <span title={r.quarter_period ? `报告期 ${r.quarter_period}（累计口径）` : undefined}>
           {formatMoneyShort(r.quarter_profit, 'CNY')}
-          {r.quarter_period && <span className="ml-2 text-[11px] text-subtle">{r.quarter_period.slice(2, 7)}</span>}
+          {r.quarter_period && <span className="ml-2 text-[12px] text-subtle">{r.quarter_period.slice(2, 7)}</span>}
         </span>
       )),
       numeric('quarter_profit_yoy', '同比', (r) => <ChangeText value={r.quarter_profit_yoy}>{formatPct(r.quarter_profit_yoy)}</ChangeText>),
@@ -112,11 +113,11 @@ export function RankingsPage() {
   const loadingProfits = metric === 'quarter_profit' && query.isFetching && query.data?.metric !== 'quarter_profit'
   return (
     <div data-market="CN" className="min-w-0 pb-10">
-      <PageHeader title="A 股股票池排行" sub={query.data ? `${query.data.rows.length} 只 · 点表头可升降序 · 无效 PE 始终排在最后` : undefined}>
+      <PageHeader title="A 股股票池排行" sub={query.data ? `股票池共 ${query.data.rows.length} 只。点表头切换升降序，无效 PE 始终排在最后。` : undefined}>
         <DataStatusBadge meta={query.data?.meta} />
         <RefreshButton body={{ target: 'rankings' }} invalidate={[['rankings']]} tip="只刷新排行行情" />
       </PageHeader>
-      <div className="flex flex-wrap items-center gap-2 px-4 pb-3">
+      <div className="flex flex-wrap items-center gap-3 px-5 pb-3">
         <Segmented
           label="排行指标"
           value={metric}
@@ -126,9 +127,9 @@ export function RankingsPage() {
         {loadingProfits && <span className="text-[12px] text-subtle">正在读取各公司最新季报，首次可能需要半分钟…</span>}
         {query.data?.meta.note && <span className="text-[12px] text-subtle">{query.data.meta.note}</span>}
       </div>
-      <div className="px-4">
+      <div className="px-5">
         {query.isError && !query.data ? (
-          <ErrorState error={query.error} title="排行加载失败" onRetry={() => query.refetch()} className="rounded-md border border-line bg-panel" />
+          <ErrorState error={query.error} title="排行加载失败" onRetry={() => query.refetch()} className="rounded-lg border border-line bg-panel" />
         ) : !query.data ? (
           <Skeleton className="h-96" />
         ) : (
@@ -139,7 +140,7 @@ export function RankingsPage() {
             sorting={sorting}
             onSortingChange={onSortingChange}
             onRowClick={(r) => navigate({ to: '/stock/$market/$symbol', params: { market: 'CN', symbol: r.symbol } })}
-            height="calc(100vh - 190px)"
+            height="calc(100vh - 250px)"
             label="股票池排行"
           />
         )}

@@ -9,17 +9,17 @@ import { Button, Tip } from './ui'
 type QuoteStatus = Schemas['WatchlistQuoteRow']['status']
 
 const STATUS: Record<QuoteStatus, { label: string; tone: string; hint: string }> = {
-  latest: { label: '最新', tone: 'text-muted border-line', hint: '最近一次行情接口返回的数据' },
-  cached: { label: '缓存', tone: 'text-warn border-warn/30 bg-warn-weak', hint: '行情接口暂不可用，显示本地缓存' },
-  old_date: { label: '旧日期', tone: 'text-warn border-warn/30', hint: '行情日期早于其它股票（可能停牌或数据滞后），不计入当日统计' },
-  missing: { label: '缺失', tone: 'text-error border-error/30 bg-error-weak', hint: '没有取到行情' },
+  latest: { label: '最新', tone: 'text-subtle', hint: '最近一次行情接口返回的数据' },
+  cached: { label: '缓存', tone: 'text-warn bg-warn-weak', hint: '行情接口暂不可用，显示本地缓存' },
+  old_date: { label: '旧日期', tone: 'text-warn inset-ring inset-ring-warn/40', hint: '行情日期早于其它股票（可能停牌或数据滞后），不计入当日统计' },
+  missing: { label: '缺失', tone: 'text-error bg-error-weak', hint: '没有取到行情' },
 }
 
 export function QuoteStatusTag({ status, date }: { status: QuoteStatus; date?: string | null }) {
   const s = STATUS[status]
   return (
     <Tip content={date && status === 'old_date' ? `${s.hint}（${date}）` : s.hint}>
-      <span tabIndex={0} className={cn('inline-flex h-5 items-center rounded border px-1.5 text-[11px] whitespace-nowrap', s.tone)}>
+      <span tabIndex={0} className={cn('inline-flex h-5 items-center rounded px-1.5 text-[11.5px] whitespace-nowrap', s.tone)}>
         {s.label}
       </span>
     </Tip>
@@ -65,26 +65,28 @@ export function UndoToast({ message, onUndo, onClose, timeoutMs = 8000 }: { mess
     return () => clearTimeout(id)
   }, [onClose, timeoutMs])
   return (
-    <div role="status" className="fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-md border border-line-strong bg-panel py-1.5 pr-1.5 pl-3 text-[13px] shadow-pop">
+    <div role="status" className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-lg bg-ink py-1.5 pr-1.5 pl-4 text-[13px] text-ink-on shadow-pop">
       <span>{message}</span>
-      <Button size="sm" variant="accent" onClick={onUndo}>
+      <Button size="sm" onClick={onUndo} className="border-0 bg-accent text-ink-on hover:bg-accent/85">
         <Undo2 className="h-3.5 w-3.5" /> 撤销
       </Button>
-      <Button size="iconSm" variant="ghost" onClick={onClose} aria-label="关闭">
+      <Button size="iconSm" variant="ghost" onClick={onClose} aria-label="关闭" className="text-ink-on/70 hover:bg-ink-on/10 hover:text-ink-on">
         <X className="h-3.5 w-3.5" />
       </Button>
     </div>
   )
 }
 
-/** Page title row: title, optional subtitle, and right-aligned controls. */
+/** Page title block: a real headline with its one-line explanation underneath, controls on the right. */
 export function PageHeader({ title, sub, children }: { title: ReactNode; sub?: ReactNode; children?: ReactNode }) {
   return (
-    <header className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-4 pb-3">
-      <h1 className="text-[17px] font-semibold">{title}</h1>
-      {sub && <span className="text-[12px] text-subtle">{sub}</span>}
+    <header className="flex flex-wrap items-end gap-x-4 gap-y-3 px-5 pt-7 pb-5">
+      <div className="min-w-0">
+        <h1 className="text-[24px] leading-tight font-bold tracking-[-0.01em]">{title}</h1>
+        {sub && <p className="mt-1.5 text-[13px] text-muted">{sub}</p>}
+      </div>
       <div className="flex-1" />
-      {children}
+      <div className="flex flex-wrap items-center gap-2">{children}</div>
     </header>
   )
 }
@@ -94,20 +96,29 @@ export function BreadthBar({ up, down, flat, className }: { up: number; down: nu
   const total = up + down + flat || 1
   const pct = (n: number) => `${((n / total) * 100).toFixed(1)}%`
   return (
-    <div className={cn('space-y-1.5', className)}>
-      <div className="flex h-2.5 overflow-hidden rounded-full bg-raised" role="img" aria-label={`上涨 ${up}，平盘 ${flat}，下跌 ${down}`}>
-        <div className="bg-up" style={{ width: pct(up) }} />
-        <div className="bg-flat/60" style={{ width: pct(flat) }} />
-        <div className="bg-down" style={{ width: pct(down) }} />
+    <div className={cn('space-y-3', className)}>
+      <div className="flex items-end justify-between gap-4">
+        <div className="text-up">
+          <div className="text-[12px]">上涨</div>
+          <div className="fig-wide text-[28px] leading-none font-semibold">{up.toLocaleString('en-US')}</div>
+        </div>
+        <div className="pb-0.5 text-center text-muted">
+          <div className="text-[12px]">平盘</div>
+          <div className="fig-wide text-[17px] leading-none">{flat.toLocaleString('en-US')}</div>
+        </div>
+        <div className="text-right text-down">
+          <div className="text-[12px]">下跌</div>
+          <div className="fig-wide text-[28px] leading-none font-semibold">{down.toLocaleString('en-US')}</div>
+        </div>
       </div>
-      <div className="num flex justify-between text-[12px]">
-        <span className="text-up">
-          涨 {up.toLocaleString('en-US')} <span className="text-subtle">{pct(up)}</span>
-        </span>
-        <span className="text-muted">平 {flat.toLocaleString('en-US')}</span>
-        <span className="text-down">
-          <span className="text-subtle">{pct(down)}</span> 跌 {down.toLocaleString('en-US')}
-        </span>
+      <div className="flex h-3 gap-[3px]" role="img" aria-label={`上涨 ${up}，平盘 ${flat}，下跌 ${down}`}>
+        <div className="rounded-l-sm bg-up" style={{ width: pct(up) }} />
+        <div className="bg-flat/50" style={{ width: pct(flat) }} />
+        <div className="rounded-r-sm bg-down" style={{ width: pct(down) }} />
+      </div>
+      <div className="fig-narrow flex justify-between text-[12px] text-subtle">
+        <span>{pct(up)}</span>
+        <span>{pct(down)}</span>
       </div>
     </div>
   )

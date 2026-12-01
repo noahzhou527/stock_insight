@@ -252,7 +252,7 @@ export function KlineChart({ newListing = false, bars, indicators, maKeys, bbi, 
   return (
     <div className="flex flex-col" style={{ height }} role="img" aria-label={summary}>
       {/* Legend in its own row above the plot so it never covers candles or axis labels */}
-      <div className="flex min-h-8 shrink-0 flex-wrap items-center gap-x-5 gap-y-1 px-3 py-1.5 text-[12px]">
+      <div className="flex min-h-8 shrink-0 flex-wrap items-center gap-x-5 gap-y-1 border-b border-line px-4 py-2 text-[12.5px]">
         {shown && (
           <>
             <span className="num text-muted">{shown.bar.date}</span>
@@ -306,7 +306,7 @@ export function KlineChart({ newListing = false, bars, indicators, maKeys, bbi, 
                 </LegendItem>
               </>
             )}
-            {shown.bar.provisional && <span className="rounded border border-accent/30 px-1 text-[11px] text-accent">盘中合成</span>}
+            {shown.bar.provisional && <span className="rounded bg-accent-weak px-1.5 text-[11px] text-accent">盘中合成</span>}
           </>
         )}
       </div>

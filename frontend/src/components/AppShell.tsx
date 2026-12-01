@@ -2,11 +2,13 @@
 import { Link, Outlet, useParams, useRouterState } from '@tanstack/react-router'
 import { ChevronRight, Monitor, Moon, PanelLeft, Search, Sun } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { useUniverse, useWatchlistItems } from '@/api/queries'
+import { useMarketOverview, useUniverse, useWatchlistItems } from '@/api/queries'
+import { formatPct, formatPrice, isNum } from '@/lib/format'
 import { lastStock, rememberPage, useUi } from '@/lib/nav'
 import { cn } from '@/lib/utils'
 import { useTheme } from '@/theme/theme'
 import { SearchCommand, useSearchHotkey } from './SearchCommand'
+import { ChangeText } from './states'
 import { Button, Kbd, Tip } from './ui'
 
 const NAV = [
@@ -30,20 +32,55 @@ function ThemeButton() {
   )
 }
 
+/** Live A 股 index strip in the top bar: the desk's first glance, one click to 市场. */
+function IndexStrip() {
+  const overview = useMarketOverview('CN')
+  const cards = (overview.data?.indices ?? []).filter((c) => isNum(c.price)).slice(0, 4)
+  if (!cards.length) return null
+  return (
+    <ul data-market="CN" className="hidden min-w-0 items-center gap-5 xl:flex" aria-label="主要指数">
+      {cards.map((card, i) => (
+        <li key={card.symbol} className={cn(i === 3 && 'hidden 2xl:block')}>
+          <Link
+            to="/market/$market"
+            params={{ market: 'CN' }}
+            search={{ index: card.symbol }}
+            className="flex items-baseline gap-2 text-[12px] whitespace-nowrap hover:opacity-80"
+          >
+            <span className="text-muted">{card.name}</span>
+            <span className="fig-narrow text-fg">{formatPrice(card.price, 'CNY')}</span>
+            <ChangeText value={card.change} className="fig-narrow font-medium">
+              {formatPct(card.change_pct)}
+            </ChangeText>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Brand() {
+  return (
+    <Link to="/" className="flex shrink-0 items-center gap-2.5 pr-3" aria-label="Stock Insight 首页">
+      <span className="grid h-[22px] w-[22px] place-items-center rounded-[5px] bg-accent text-[12.5px] leading-none font-bold text-ink-on" aria-hidden>
+        析
+      </span>
+      <span className="hidden text-[14.5px] font-bold tracking-[-0.01em] text-fg [font-stretch:118%] sm:inline">Stock Insight</span>
+    </Link>
+  )
+}
+
 function TopBar({ onSearch }: { onSearch: () => void }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const { toggleSidebar } = useUi()
   const stock = lastStock()
   return (
-    <header className="sticky top-0 z-30 flex h-11 shrink-0 items-center gap-2 border-b border-line bg-panel/95 px-2 backdrop-blur sm:gap-3 sm:px-3">
+    <header className="sticky top-0 z-30 flex h-[52px] shrink-0 items-center gap-2 border-b border-line bg-panel/95 px-2 backdrop-blur sm:gap-3 sm:px-4">
       <Button variant="ghost" size="iconSm" onClick={toggleSidebar} aria-label="切换侧栏">
         <PanelLeft className="h-4 w-4" />
       </Button>
-      <Link to="/" className="flex items-center gap-2 pr-2 text-[13px] font-semibold tracking-wide text-fg">
-        <span className="h-2.5 w-2.5 rounded-sm bg-accent" aria-hidden />
-        <span className="hidden sm:inline">Stock Insight</span>
-      </Link>
-      <nav className="flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none]" aria-label="主导航">
+      <Brand />
+      <nav className="flex min-w-0 items-center gap-1 self-stretch overflow-x-auto [scrollbar-width:none]" aria-label="主导航">
         {NAV.map((item) => {
           const active = pathname.startsWith(item.match)
           const params = item.to === '/stock/$market/$symbol' ? stock : item.to === '/market/$market' ? { market: 'CN' } : undefined
@@ -52,23 +89,25 @@ function TopBar({ onSearch }: { onSearch: () => void }) {
               key={item.label}
               to={item.to}
               params={params as never}
+              aria-current={active ? 'page' : undefined}
               className={cn(
-                'relative flex h-11 shrink-0 items-center px-2 text-[13px] transition-colors sm:px-2.5',
-                active ? 'text-fg' : 'text-muted hover:text-fg',
+                'relative flex shrink-0 items-center px-2.5 text-[14px] transition-colors sm:px-3',
+                active ? 'font-semibold text-fg' : 'text-muted hover:text-fg',
               )}
             >
               {item.label}
-              {active && <span className="absolute inset-x-2.5 bottom-0 h-0.5 rounded-full bg-accent" />}
+              {active && <span className="absolute inset-x-2.5 bottom-0 h-[3px] rounded-t-sm bg-accent sm:inset-x-3" />}
             </Link>
           )
         })}
       </nav>
       <div className="flex-1" />
+      <IndexStrip />
       <button
         type="button"
         onClick={onSearch}
         aria-label="搜索代码或名称"
-        className="flex h-7 shrink-0 cursor-pointer items-center gap-2 rounded-md border border-line bg-app px-2 text-[12px] text-subtle hover:border-line-strong md:w-[min(280px,32vw)] md:px-2.5"
+        className="flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-md bg-raised px-2 text-[12.5px] text-subtle shadow-[inset_0_0_0_1px_var(--line)] hover:text-muted hover:shadow-[inset_0_0_0_1px_var(--line-strong)] md:w-[min(260px,28vw)] md:px-2.5"
       >
         <Search className="h-3.5 w-3.5" aria-hidden />
         <span className="hidden flex-1 truncate text-left md:inline">搜索代码或名称</span>
@@ -95,14 +134,14 @@ function SidebarGroup({ title, items, defaultOpen }: { title: string; items: { i
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex h-7 w-full cursor-pointer items-center gap-1 px-3 text-[12px] font-medium text-muted hover:text-fg"
+        className={cn('flex h-8 w-full cursor-pointer items-center gap-1.5 px-3 text-[13px] hover:text-fg', open || containsActive ? 'font-medium text-fg' : 'text-muted')}
       >
         <ChevronRight className={cn('h-3.5 w-3.5 text-subtle transition-transform', open && 'rotate-90')} />
         <span className="flex-1 truncate text-left">{title}</span>
-        <span className="num text-[11px] text-subtle">{items.length}</span>
+        <span className="fig-narrow text-[11.5px] text-subtle">{items.length}</span>
       </button>
       {open && (
-        <ul className="pb-1">
+        <ul className="pb-1.5">
           {items.map((item) => {
             const active = item.id === activeId
             return (
@@ -111,12 +150,12 @@ function SidebarGroup({ title, items, defaultOpen }: { title: string; items: { i
                   to="/stock/$market/$symbol"
                   params={{ market: item.market, symbol: item.symbol }}
                   className={cn(
-                    'flex h-7 items-center gap-2 border-l-2 pr-3 pl-[26px] text-[12.5px]',
-                    active ? 'border-accent bg-accent-weak text-fg' : 'border-transparent text-muted hover:bg-raised hover:text-fg',
+                    'mx-2 flex h-7 items-center gap-2 rounded-[5px] pr-2 pl-[22px] text-[12.5px]',
+                    active ? 'bg-ink font-medium text-ink-on' : 'text-muted hover:bg-raised hover:text-fg',
                   )}
                 >
                   <span className="flex-1 truncate">{item.name ?? item.symbol}</span>
-                  <span className="num text-[11px] text-subtle">{item.symbol.replace(/\.(SZ|SH|BJ)$/, '')}</span>
+                  <span className={cn('fig-narrow text-[11.5px]', active ? 'text-ink-on/70' : 'text-subtle')}>{item.symbol.replace(/\.(SZ|SH|BJ)$/, '')}</span>
                 </Link>
               </li>
             )
@@ -143,8 +182,8 @@ function Sidebar() {
       <aside
         aria-label="股票列表"
         className={cn(
-          'z-20 w-[228px] shrink-0 overflow-y-auto border-r border-line bg-panel pt-2 pb-6',
-          'fixed top-11 bottom-0 left-0 transition-transform xl:sticky xl:top-11 xl:h-[calc(100vh-44px)]',
+          'z-20 w-[240px] shrink-0 overflow-y-auto border-r border-line bg-panel pt-2 pb-8',
+          'fixed top-[52px] bottom-0 left-0 transition-transform xl:sticky xl:top-[52px] xl:h-[calc(100vh-52px)]',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full xl:hidden',
         )}
       >
@@ -170,7 +209,7 @@ function Sidebar() {
 }
 
 function SectionTitle({ children }: { children: string }) {
-  return <div className="px-3 pt-3 pb-1 text-[11px] font-medium tracking-wider text-subtle">{children}</div>
+  return <div className="mx-3 mt-3 mb-1 border-t border-line pt-3 text-[12px] text-subtle first:mt-1 first:border-t-0 first:pt-1">{children}</div>
 }
 
 export function AppShell() {

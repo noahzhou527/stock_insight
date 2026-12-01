@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
 @import './theme/tokens.css';
 
 @theme inline {
@@ -10,6 +11,8 @@
   --color-subtle: var(--text-3);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink-fill);
+  --color-ink-on: var(--ink-on);
   --color-accent: var(--accent);
   --color-accent-weak: var(--accent-weak);
   --color-warn: var(--warn);
@@ -19,8 +22,9 @@
   --color-up: var(--up);
   --color-down: var(--down);
   --color-flat: var(--flat);
-  --font-sans: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
-  --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
+  /* Archivo carries every Latin letter and figure; CJK falls through to the system face. */
+  --font-sans: 'Archivo Variable', 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', system-ui, sans-serif;
+  --font-mono: 'Archivo Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --shadow-pop: var(--shadow);
 }
 
@@ -34,16 +38,12 @@
     color: var(--text-1);
     font-family: var(--font-sans);
     font-size: 13px;
-    line-height: 1.45;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
-  }
-  /* 所有数字等宽（§6.5） */
-  .num {
-    font-variant-numeric: tabular-nums;
   }
   :focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 1px;
+    outline-offset: 2px;
   }
   ::selection {
     background: var(--accent-weak);
@@ -51,5 +51,31 @@
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--line-strong) transparent;
+  }
+}
+
+@layer utilities {
+  /* Every figure is tabular. */
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Archivo's width axis does the typographic work: wide for headline figures, narrow for dense columns. */
+  .fig-wide {
+    font-variant-numeric: tabular-nums;
+    font-stretch: 116%;
+    letter-spacing: -0.01em;
+  }
+  .fig-narrow {
+    font-variant-numeric: tabular-nums;
+    font-stretch: 90%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

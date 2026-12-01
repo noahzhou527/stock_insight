@@ -49,7 +49,7 @@ export function DataTable<T>({
   onSortingChange,
   columnVisibility,
   height = 480,
-  rowHeight = 34,
+  rowHeight = 38,
   emptyText = '暂无数据',
   label,
 }: DataTableProps<T>) {
@@ -87,8 +87,8 @@ export function DataTable<T>({
   const colSpan = table.getVisibleLeafColumns().length
 
   return (
-    <div ref={parentRef} className="relative overflow-auto rounded-md border border-line bg-panel" style={{ maxHeight: height }}>
-      <table className="w-full border-separate border-spacing-0 text-[13px]" aria-label={label}>
+    <div ref={parentRef} className="relative overflow-auto rounded-lg border border-line bg-panel" style={{ maxHeight: height }}>
+      <table className="w-full border-separate border-spacing-0 text-[13.5px]" aria-label={label}>
         <thead className="sticky top-0 z-10 bg-panel">
           {table.getHeaderGroups().map((group) => (
             <tr key={group.id}>
@@ -103,7 +103,7 @@ export function DataTable<T>({
                     style={{ width: meta?.width }}
                     aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}
                     className={cn(
-                      'h-8 border-b border-line px-3 text-[12px] font-medium whitespace-nowrap text-subtle',
+                      'h-10 border-b border-line-strong px-3.5 text-[12px] font-normal whitespace-nowrap text-subtle',
                       meta?.numeric ? 'text-right' : 'text-left',
                       index === 0 && 'sticky left-0 z-20 bg-panel',
                     )}
@@ -112,10 +112,10 @@ export function DataTable<T>({
                       <button
                         type="button"
                         onClick={header.column.getToggleSortingHandler()}
-                        className={cn('inline-flex cursor-pointer items-center gap-1 hover:text-fg', meta?.numeric && 'flex-row-reverse', sorted && 'text-fg')}
+                        className={cn('inline-flex cursor-pointer items-center gap-1 hover:text-fg', meta?.numeric && 'flex-row-reverse', sorted && 'font-semibold text-fg')}
                       >
                         {flexRender(header.column.columnDef.header, header.getContext())}
-                        {sorted === 'asc' ? <ArrowUp className="h-3 w-3" /> : sorted === 'desc' ? <ArrowDown className="h-3 w-3" /> : null}
+                        {sorted === 'asc' ? <ArrowUp className="h-3 w-3 text-accent" /> : sorted === 'desc' ? <ArrowDown className="h-3 w-3 text-accent" /> : null}
                       </button>
                     ) : (
                       flexRender(header.column.columnDef.header, header.getContext())
@@ -155,8 +155,8 @@ export function DataTable<T>({
                   <td
                     key={cell.id}
                     className={cn(
-                      'border-b border-line px-3 whitespace-nowrap group-last:border-b-0 group-hover:bg-raised',
-                      cell.column.columnDef.meta?.numeric ? 'num text-right' : 'text-left',
+                      'border-b border-line px-3.5 whitespace-nowrap group-last:border-b-0 group-hover:bg-raised group-focus-visible:bg-raised',
+                      cell.column.columnDef.meta?.numeric ? 'num fig-narrow text-right text-[14px]' : 'text-left',
                       index === 0 && 'sticky left-0 bg-panel',
                     )}
                   >

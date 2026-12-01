@@ -10,10 +10,12 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-raised text-fg hover:bg-line-strong/60 border border-line',
+        default: 'bg-panel text-fg border border-line-strong hover:border-fg/50',
         ghost: 'text-muted hover:text-fg hover:bg-raised',
-        accent: 'bg-accent-weak text-accent hover:bg-accent/20 border border-accent/30',
-        outline: 'border border-line text-muted hover:text-fg hover:border-line-strong',
+        /** The one filled button per view: ink-inverted, like the selected segment. */
+        primary: 'bg-ink text-ink-on hover:opacity-90',
+        accent: 'bg-accent-weak text-accent hover:bg-accent/20 border border-accent/35',
+        outline: 'border border-line-strong text-muted hover:text-fg hover:border-fg/40',
       },
       size: { sm: 'h-7 px-2.5', md: 'h-8 px-3', icon: 'h-8 w-8', iconSm: 'h-7 w-7' },
     },
@@ -49,7 +51,7 @@ export function Segmented<T extends string>({
       value={value}
       onValueChange={(v) => v && onChange(v as T)}
       aria-label={label}
-      className={cn('inline-flex rounded-md border border-line bg-panel p-0.5', className)}
+      className={cn('inline-flex rounded-md bg-raised p-[3px] shadow-[inset_0_0_0_1px_var(--line)]', className)}
     >
       {options.map((option) => (
         <ToggleGroup.Item
@@ -58,9 +60,9 @@ export function Segmented<T extends string>({
           title={option.title}
           disabled={option.disabled}
           className={cn(
-            'rounded-[5px] font-medium text-muted transition-colors hover:text-fg cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed',
-            'data-[state=on]:bg-raised data-[state=on]:text-fg data-[state=on]:shadow-[inset_0_0_0_1px_var(--line-strong)]',
-            size === 'sm' ? 'h-6 px-2.5 text-[12px]' : 'h-5 px-2 text-[11px]',
+            'rounded-[4px] font-medium text-muted transition-colors hover:text-fg cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed',
+            'data-[state=on]:bg-ink data-[state=on]:text-ink-on',
+            size === 'sm' ? 'h-[26px] px-3 text-[12.5px]' : 'h-5 px-2 text-[11px]',
           )}
         >
           {option.label}
@@ -78,7 +80,7 @@ export function Tip({ content, children, side = 'top' }: { content: ReactNode; c
         <Tooltip.Content
           side={side}
           sideOffset={6}
-          className="z-50 max-w-[320px] rounded-md border border-line-strong bg-panel px-2.5 py-1.5 text-[12px] leading-relaxed text-fg shadow-pop"
+          className="z-50 max-w-[320px] rounded-md bg-ink px-2.5 py-1.5 text-[12px] leading-relaxed text-ink-on shadow-pop [&_.text-subtle]:text-ink-on/60 [&_.text-muted]:text-ink-on/75 [&_.text-warn]:font-medium [&_.text-warn]:text-ink-on"
         >
           {content}
         </Tooltip.Content>
@@ -88,11 +90,11 @@ export function Tip({ content, children, side = 'top' }: { content: ReactNode; c
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded bg-raised', className)} />
+  return <div className={cn('animate-pulse rounded-md bg-line/70', className)} />
 }
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="rounded border border-line bg-raised px-1.5 py-px font-mono text-[10px] text-subtle">{children}</kbd>
+    <kbd className="rounded border border-line-strong bg-panel px-1.5 py-px text-[10.5px] font-medium text-subtle">{children}</kbd>
   )
 }

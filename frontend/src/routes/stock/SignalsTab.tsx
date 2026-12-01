@@ -12,11 +12,11 @@ import { cn } from '@/lib/utils'
 type Signal = Schemas['SignalOut']
 
 const TONE: Record<Signal['tone'], string> = {
-  up: 'text-up border-up/35',
-  down: 'text-down border-down/35',
-  warn: 'text-warn border-warn/35 bg-warn-weak',
-  neutral: 'text-muted border-line',
-  info: 'text-subtle border-line border-dashed',
+  up: 'text-up inset-ring inset-ring-up/40',
+  down: 'text-down inset-ring inset-ring-down/40',
+  warn: 'text-warn bg-warn-weak',
+  neutral: 'text-muted bg-raised',
+  info: 'text-subtle inset-ring inset-ring-line',
 }
 
 const HELP: Partial<Record<string, IndicatorKey>> = { trend: 'ma', rsi: 'rsi', macd: 'macd', volatility: 'volatility' }
@@ -36,23 +36,23 @@ export function SignalsTab({ market, symbol, rsi }: { market: Market; symbol: st
   const { title, disclaimer, signals, meta } = query.data
   return (
     <section className="p-4" aria-label={title}>
-      <header className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h2 className="text-[14px] font-semibold">{title}</h2>
+      <header className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h2 className="text-[16px] font-semibold">{title}</h2>
         <span className="text-[12px] text-subtle">{disclaimer}</span>
         <div className="flex-1" />
         <DataStatusBadge meta={meta} compact />
       </header>
-      <ul className="grid gap-2 md:grid-cols-2">
+      <ul className="grid gap-3 md:grid-cols-2">
         {signals.map((signal) => (
-          <li key={signal.key} className="flex items-start gap-3 rounded-md border border-line bg-panel px-3 py-2.5">
+          <li key={signal.key} className="flex items-start gap-3 rounded-lg border border-line bg-panel px-4 py-3.5">
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1 text-[12px] text-muted">
+              <div className="flex items-center gap-1 text-[12.5px] text-subtle">
                 {signal.name}
                 {HELP[signal.key] && <InfoTip topic={HELP[signal.key]!} />}
               </div>
-              <div className="num mt-0.5 text-[13px] text-fg">{signal.description}</div>
+              <div className="num mt-1 text-[14px] text-fg">{signal.description}</div>
             </div>
-            <span className={cn('shrink-0 rounded border px-1.5 py-0.5 text-[12px] font-medium whitespace-nowrap', TONE[signal.tone])}>{signal.status}</span>
+            <span className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-medium whitespace-nowrap', TONE[signal.tone])}>{signal.status}</span>
           </li>
         ))}
       </ul>

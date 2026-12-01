@@ -71,7 +71,7 @@ export function DataTab({
           cell: ({ row }) => (
             <span className="num inline-flex items-center gap-1.5">
               {row.original.date}
-              {row.original.provisional && <span className="rounded border border-accent/30 px-1 text-[10px] text-accent">盘中合成</span>}
+              {row.original.provisional && <span className="rounded bg-accent-weak px-1.5 text-[11px] text-accent">盘中合成</span>}
             </span>
           ),
         },
@@ -126,7 +126,7 @@ export function DataTab({
   return (
     <section className="space-y-4 p-4" aria-label="数据明细">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h2 className="text-[14px] font-semibold">日线明细</h2>
+        <h2 className="text-[16px] font-semibold">日线明细</h2>
         <span className="num text-[12px] text-subtle">
           {data.bars[0].date} 至 {data.bars[data.bars.length - 1].date}，共 {data.bars.length} 个交易日
         </span>
@@ -141,7 +141,7 @@ export function DataTab({
         <a
           href={`${instrumentPath(market, symbol, '/bars.csv')}?${csvQuery}`}
           download
-          className="inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-raised px-2.5 text-[13px] font-medium text-fg hover:bg-line-strong/60"
+          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line-strong bg-panel px-3 text-[13px] font-medium text-fg hover:border-fg/50"
         >
           <Download className="h-3.5 w-3.5" /> 导出 CSV
         </a>
@@ -149,10 +149,10 @@ export function DataTab({
       <DataTable data={rows} columns={columns} getRowId={(r) => r.date} height={560} rowHeight={32} label="日线明细" />
 
       <div>
-        <h3 className="mb-1.5 text-[13px] font-semibold">
+        <h3 className="mb-2 text-[14px] font-semibold">
           统计摘要 <span className="num ml-1 text-[12px] font-normal text-subtle">所选区间 {data.bars.length} 个交易日</span>
         </h3>
-        <div className="overflow-x-auto rounded-md border border-line bg-panel">
+        <div className="overflow-x-auto rounded-lg border border-line bg-panel">
           <table className="w-full border-separate border-spacing-0 text-[13px]" aria-label="统计摘要">
             <thead>
               <tr>

@@ -1,53 +1,65 @@
 /*
- * Design tokens (docs/plan-b-draft.md §6.5). Dark and light only swap values.
+ * Design tokens. Dark and light only swap values.
+ *
+ * Identity: a research desk, not a generic dashboard.
+ *   - Light "日盘": cool stone canvas, white sheets, ink text.
+ *   - Dark  "夜盘": deep ink-blue canvas, slightly lifted sheets.
+ *   - Brass (--accent) is the single brand colour: logo, live marks, focus, active underline.
+ *     It never carries direction, so it can sit next to red and green without being read as one.
+ *   - Selection is ink-inverted (--ink-fill / --ink-on), not a tint.
+ *
  * Up/down colours follow the instrument's market: A 股 / 韩股 红涨绿跌, 美股 绿涨红跌 —
  * set data-market on any ancestor; it inherits.
  */
 :root,
 [data-theme='dark'] {
-  --bg-app: #070b14;
-  --bg-panel: #0c1220;
-  --bg-raised: #141c2d;
-  --text-1: #e6edf6;
-  --text-2: #9aa7b8;
-  --text-3: #627185;
-  --line: #1a2335;
-  --line-strong: #2a3650;
-  --accent: #22d3ee;
-  --accent-weak: rgb(34 211 238 / 0.12);
-  --warn: #f5a524;
-  --warn-weak: rgb(245 165 36 / 0.12);
-  --error: #f04452;
-  --error-weak: rgb(240 68 82 / 0.12);
-  --red: #e53935;
-  --green: #1e9d55;
-  --flat: #8b98a9;
-  --chart-grid: #121a2a;
-  --chart-crosshair: #4b5a72;
-  --shadow: 0 8px 28px rgb(0 0 0 / 0.45);
+  --bg-app: #0e1118;
+  --bg-panel: #151922;
+  --bg-raised: #1d222d;
+  --text-1: #e9ecf2;
+  --text-2: #a1a8b6;
+  --text-3: #6d7585;
+  --line: #232937;
+  --line-strong: #343c4e;
+  --ink-fill: #e9ecf2;
+  --ink-on: #11141b;
+  --accent: #d9a74b;
+  --accent-weak: rgb(217 167 75 / 0.13);
+  --warn: #f08c4f;
+  --warn-weak: rgb(240 140 79 / 0.13);
+  --error: #f2615d;
+  --error-weak: rgb(242 97 93 / 0.13);
+  --red: #f04b40;
+  --green: #22b26b;
+  --flat: #8c94a3;
+  --chart-grid: #1a1f2a;
+  --chart-crosshair: #545e72;
+  --shadow: 0 12px 32px rgb(0 0 0 / 0.5);
 }
 
 [data-theme='light'] {
-  --bg-app: #f4f6f8;
+  --bg-app: #eceef2;
   --bg-panel: #ffffff;
-  --bg-raised: #eef1f5;
-  --text-1: #0f172a;
-  --text-2: #4a5768;
-  --text-3: #8592a4;
-  --line: #e3e8ee;
-  --line-strong: #cdd5df;
-  --accent: #0e9fbd; /* #22d3ee 在浅底上对比不足，取同色相深一档 */
-  --accent-weak: rgb(14 159 189 / 0.1);
-  --warn: #c77700;
-  --warn-weak: rgb(199 119 0 / 0.1);
-  --error: #d92d3a;
-  --error-weak: rgb(217 45 58 / 0.08);
-  --red: #e53935;
-  --green: #1e9d55;
-  --flat: #7b8796;
-  --chart-grid: #eef1f5;
-  --chart-crosshair: #9aa6b6;
-  --shadow: 0 8px 28px rgb(15 23 42 / 0.12);
+  --bg-raised: #f3f4f7;
+  --text-1: #15171c;
+  --text-2: #545a67;
+  --text-3: #868c99;
+  --line: #e1e4ea;
+  --line-strong: #c8cdd6;
+  --ink-fill: #15171c;
+  --ink-on: #ffffff;
+  --accent: #9a6a14; /* brass; 4.7:1 on white */
+  --accent-weak: rgb(154 106 20 / 0.1);
+  --warn: #c2410c;
+  --warn-weak: rgb(194 65 12 / 0.08);
+  --error: #c81e1e;
+  --error-weak: rgb(200 30 30 / 0.07);
+  --red: #d6322a;
+  --green: #0d8a4e;
+  --flat: #7a8090;
+  --chart-grid: #f0f2f5;
+  --chart-crosshair: #9aa1ad;
+  --shadow: 0 12px 32px rgb(21 23 28 / 0.14);
 }
 
 /* 市场惯例：默认（A 股、韩股）红涨绿跌 */

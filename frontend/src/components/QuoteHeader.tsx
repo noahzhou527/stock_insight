@@ -13,13 +13,13 @@ import {
   formatTime,
   formatVolume,
   isNum,
+  trendOf,
   type Market,
 } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { IndicatorKey } from '@/lib/indicatorHelp'
 import { DataStatusBadge } from './DataStatusBadge'
 import { InfoTip } from './InfoTip'
-import { ChangeText } from './states'
 import { Button, Segmented, Skeleton, Tip } from './ui'
 
 const MARKET_LABEL: Record<Market, string> = { CN: 'A股', US: '美股', KR: '韩股' }
@@ -42,44 +42,51 @@ export function QuoteHeader({
   const m = snapshot?.metrics
   const info = snapshot?.instrument
   const firstDay = snapshot && !isNum(m?.pre_close)
+  const trend = trendOf(m?.change)
   return (
-    <section className="flex flex-wrap items-end gap-x-6 gap-y-2 px-4 pt-3 pb-2" aria-label="报价">
+    <section className="flex flex-wrap items-end gap-x-8 gap-y-3 px-5 pt-6 pb-4" aria-label="报价">
       <div className="min-w-0">
-        <div className="flex items-center gap-2">
-          <h1 className="truncate text-[17px] font-semibold text-fg">{info?.name ?? (snapshot || failed ? symbol : <Skeleton className="h-5 w-24" />)}</h1>
-          <span className="num text-[13px] text-muted">{symbol}</span>
-          <span className="rounded border border-line px-1 text-[10px] leading-4 text-subtle">{MARKET_LABEL[market]}</span>
+        <h1 className="truncate text-[26px] leading-tight font-bold tracking-[-0.01em] text-fg">
+          {info?.name ?? (snapshot || failed ? symbol : <Skeleton className="h-8 w-40" />)}
+        </h1>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px] text-muted">
+          <span className="fig-narrow text-[13px] font-medium text-fg">{symbol}</span>
+          <span className="rounded-[4px] bg-raised px-1.5 leading-5 inset-ring inset-ring-line">{MARKET_LABEL[market]}</span>
           {info?.groups.slice(0, 2).map((g) => (
-            <span key={g} className="rounded bg-raised px-1.5 text-[11px] leading-[18px] text-muted">
-              {g}
-            </span>
+            <span key={g}>{g}</span>
           ))}
           {market === 'CN' && info && <WatchButton market={market} symbol={symbol} inWatchlist={info.in_watchlist} />}
         </div>
-        <div className="mt-1 flex items-baseline gap-3">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
           {m ? (
             <>
-              <ChangeText value={m.change} className="text-[30px] leading-none font-semibold tracking-tight">
-                <span className="mr-0.5 text-[18px] font-normal">{currencySymbol(currency)}</span>
+              <span className="fig-wide text-[52px] leading-[0.95] font-semibold text-fg">
+                <span className="mr-1 align-[0.32em] text-[22px] font-normal text-muted">{currencySymbol(currency)}</span>
                 {formatPrice(m.price, currency)}
-              </ChangeText>
+              </span>
               {firstDay ? (
                 <span className="text-[13px] text-muted">首日上市，暂无前收盘价</span>
               ) : (
-                <ChangeText value={m.change} className="text-[15px] font-medium">
-                  {formatSigned(m.change, currency === 'KRW' ? 0 : 2)}　{formatPct(m.change_pct)}
-                </ChangeText>
+                <span
+                  className={cn(
+                    'fig-wide inline-flex h-9 items-center gap-3 rounded-md px-3 text-[17px] font-semibold text-white',
+                    trend === 'up' ? 'bg-up' : trend === 'down' ? 'bg-down' : 'bg-flat',
+                  )}
+                >
+                  <span>{formatSigned(m.change, currency === 'KRW' ? 0 : 2)}</span>
+                  <span>{formatPct(m.change_pct)}</span>
+                </span>
               )}
-              <span className="text-[11px] text-subtle">{m.price_from_intraday ? '分时最新价' : '最近收盘价'}</span>
+              <span className="text-[12px] text-subtle">{m.price_from_intraday ? '分时最新价' : '最近收盘价'}</span>
             </>
           ) : failed ? (
             <span className="text-[13px] text-muted">暂无报价</span>
           ) : (
-            <Skeleton className="h-8 w-56" />
+            <Skeleton className="h-12 w-72" />
           )}
         </div>
       </div>
-      <div className="flex flex-1 items-center justify-end gap-2 pb-0.5">
+      <div className="flex flex-1 items-center justify-end gap-2 pb-1">
         <DataStatusBadge meta={snapshot?.meta} />
         {market === 'KR' && (
           <Segmented
@@ -94,7 +101,7 @@ export function QuoteHeader({
         )}
       </div>
       {snapshot?.fx && (
-        <div className="w-full text-[11px] text-subtle">
+        <div className="w-full text-[12px] text-subtle">
           参考汇率 1 {snapshot.fx.from} = {snapshot.fx.rate.toPrecision(4)} {snapshot.fx.to}（{snapshot.fx.source}），全区间按同一汇率换算
         </div>
       )}
@@ -118,15 +125,15 @@ function WatchButton({ market, symbol, inWatchlist }: { market: Market; symbol: 
   return (
     <Tip content={error ?? (inWatchlist ? '移出自选' : '加入自选')}>
       <Button
-        variant={inWatchlist ? 'accent' : 'ghost'}
+        variant={inWatchlist ? 'accent' : 'outline'}
         size="sm"
-        className="h-6 px-1.5"
+        className="ml-1 h-6 rounded-full px-2.5"
         disabled={mutation.isPending}
         aria-pressed={inWatchlist}
         onClick={() => mutation.mutate()}
       >
         <Star className={cn('h-3.5 w-3.5', inWatchlist && 'fill-current')} />
-        <span className="text-[12px]">{inWatchlist ? '已自选' : '自选'}</span>
+        <span className="text-[12px]">{inWatchlist ? '已加自选' : '加入自选'}</span>
       </Button>
     </Tip>
   )
@@ -134,12 +141,12 @@ function WatchButton({ market, symbol, inWatchlist }: { market: Market; symbol: 
 
 function Cell({ label, children, hint, info }: { label: string; children: React.ReactNode; hint?: string; info?: IndicatorKey }) {
   const content = (
-    <div className="flex shrink-0 flex-col gap-0.5 px-4 first:pl-4" role="listitem">
-      <span className="flex items-center gap-0.5 text-[11px] whitespace-nowrap text-subtle">
+    <div className="flex shrink-0 flex-col gap-1 border-l border-line px-5 first:border-l-0 first:pl-0" role="listitem">
+      <span className="flex items-center gap-0.5 text-[12px] whitespace-nowrap text-subtle">
         {label}
         {info && <InfoTip topic={info} />}
       </span>
-      <span className="num text-[13px] whitespace-nowrap text-fg">{children}</span>
+      <span className="fig-narrow text-[15px] font-medium whitespace-nowrap text-fg">{children}</span>
     </div>
   )
   return hint ? <Tip content={hint}>{content}</Tip> : content
@@ -148,9 +155,9 @@ function Cell({ label, children, hint, info }: { label: string; children: React.
 export function AttributeBar({ snapshot, market, currency }: { snapshot: Schemas['SnapshotResponse'] | undefined; market: Market; currency: string }) {
   if (!snapshot) {
     return (
-      <div className="flex gap-6 border-y border-line px-4 py-2">
+      <div className="flex gap-8 px-5 pt-1 pb-5">
         {Array.from({ length: 8 }, (_, i) => (
-          <Skeleton key={i} className="h-8 w-20" />
+          <Skeleton key={i} className="h-10 w-24" />
         ))}
       </div>
     )
@@ -163,7 +170,7 @@ export function AttributeBar({ snapshot, market, currency }: { snapshot: Schemas
   const pe = (value: number | null | undefined) => (isNum(value) ? value.toFixed(1) : market === 'CN' && v ? '亏损/不适用' : DASH)
   const price = (value: number | null | undefined) => formatPrice(value, currency)
   return (
-    <div className="flex overflow-x-auto border-y border-line py-1.5 [scrollbar-width:none]" role="list" aria-label="关键属性">
+    <div className="flex overflow-x-auto px-5 pt-1 pb-5 [scrollbar-width:none]" role="list" aria-label="关键属性">
       <Cell label="区间最高 / 最低">
         {price(m.range_high)} <span className="text-subtle">/</span> {price(m.range_low)}
       </Cell>
@@ -173,7 +180,7 @@ export function AttributeBar({ snapshot, market, currency }: { snapshot: Schemas
       <Cell label="区间均量">{formatVolume(m.avg_volume, market)}</Cell>
       <Cell label="区间最大成交额" hint={m.max_amount_date ? `出现于 ${m.max_amount_date}` : undefined}>
         {formatMoneyShort(m.max_amount, currency)}
-        {m.max_amount_date && <span className="ml-2 text-[11px] text-subtle">{m.max_amount_date.slice(5)}</span>}
+        {m.max_amount_date && <span className="ml-2 text-[12px] font-normal text-subtle">{m.max_amount_date.slice(5)}</span>}
       </Cell>
       <Cell label="年化波动率" info="volatility">{isNum(m.volatility) ? formatRatio(m.volatility, 1, '%') : lacking}</Cell>
       <Cell label="总市值">{formatMoneyShort(v?.market_cap, currency)}</Cell>

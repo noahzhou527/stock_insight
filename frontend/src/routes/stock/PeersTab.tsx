@@ -86,12 +86,12 @@ export function PeersTab({ market, symbol }: { market: Market; symbol: string })
   return (
     <section className="space-y-3 p-4" aria-label="同业对比">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h2 className="text-[14px] font-semibold">同赛道对比 · {group}</h2>
+        <h2 className="text-[16px] font-semibold">同赛道对比：{group}</h2>
         <span className="text-[12px] text-subtle">{rows.length} 家，最新年报口径</span>
         <div className="flex-1" />
         <DataStatusBadge meta={meta} compact />
       </header>
-      <div className="rounded-md border border-line bg-panel p-3">
+      <div className="rounded-lg border border-line bg-panel p-4">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <Segmented label="对比图" value={chart} onChange={setChart} options={(Object.keys(CHARTS) as ChartKey[]).map((k) => ({ value: k, label: CHARTS[k].label }))} />
           <Legend series={spec.series} />

@@ -57,8 +57,11 @@ function Chip({ on, color, onClick, children }: { on: boolean; color?: string; o
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={cn('num h-6 cursor-pointer rounded border px-1.5 text-[11px] transition-colors', on ? 'border-line-strong bg-raised text-fg' : 'border-transparent text-subtle hover:text-fg')}
-      style={on && color ? { color } : undefined}
+      className={cn(
+        'fig-narrow relative h-[26px] cursor-pointer rounded-[4px] px-1.5 text-[12px] transition-colors',
+        on ? 'bg-raised font-semibold text-fg' : 'text-subtle hover:text-fg',
+      )}
+      style={on && color ? { color, boxShadow: `inset 0 -2px 0 ${color}` } : undefined}
     >
       {children}
     </button>
@@ -127,10 +130,10 @@ export function StockPage() {
   const notices = noticesFor(snapshot.data?.meta, chartMeta)
 
   return (
-    <div data-market={market} className="min-w-0">
+    <div data-market={market} className="min-w-0 pb-6">
       <QuoteHeader market={market} symbol={symbol} snapshot={snapshot.data} failed={snapshot.isError && !snapshot.data} currency={currency} onCurrency={(cur) => set({ cur: cur as 'KRW' | 'USD' })} />
       {snapshot.isError && !snapshot.data ? (
-        <ErrorState error={snapshot.error} title="报价加载失败" onRetry={() => snapshot.refetch()} className="border-y border-line py-4" />
+        <ErrorState error={snapshot.error} title="报价加载失败" onRetry={() => snapshot.refetch()} className="mx-5 mb-4 rounded-lg bg-panel py-4 inset-ring inset-ring-line" />
       ) : (
         <AttributeBar snapshot={snapshot.data} market={market} currency={currency} />
       )}
@@ -138,13 +141,16 @@ export function StockPage() {
         <div
           key={notice.text}
           role="status"
-          className={cn('border-b px-4 py-1.5 text-[12px]', notice.tone === 'warn' ? 'border-warn/30 bg-warn-weak text-warn' : notice.tone === 'error' ? 'border-error/30 bg-error-weak text-error' : 'border-accent/25 bg-accent-weak text-accent')}
+          className={cn(
+            'mx-5 mb-2 rounded-md border-l-[3px] px-3 py-2 text-[12.5px]',
+            notice.tone === 'warn' ? 'border-warn bg-warn-weak text-warn' : notice.tone === 'error' ? 'border-error bg-error-weak text-error' : 'border-accent bg-accent-weak text-accent',
+          )}
         >
           {notice.text}
         </div>
       ))}
 
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-4 py-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 pt-1 pb-3">
         <Segmented
           label="图表类型"
           value={search.chart}
@@ -179,8 +185,8 @@ export function StockPage() {
                 />
               </div>
             )}
-            <div className="flex items-center gap-0.5" role="group" aria-label="主图指标">
-              <span className="pr-0.5 text-[11px] text-subtle">MA</span>
+            <div className="flex items-center gap-0.5 rounded-md bg-raised p-[3px] pl-2 inset-ring inset-ring-line" role="group" aria-label="主图指标">
+              <span className="pr-0.5 text-[12px] font-medium text-muted">MA</span>
               <InfoTip topic="ma" />
               {MA_CHOICES.map((p) => {
                 const on = maPeriods.includes(p)
@@ -195,7 +201,7 @@ export function StockPage() {
                   </Chip>
                 )
               })}
-              <span className="mx-1 h-3.5 w-px bg-line" aria-hidden />
+              <span className="mx-1 h-3.5 w-px bg-line-strong" aria-hidden />
               <Chip on={search.bbi} color={BBI_COLOR} onClick={() => set({ bbi: !search.bbi })}>
                 BBI
               </Chip>
@@ -203,13 +209,13 @@ export function StockPage() {
               <Chip on={search.boll} color="var(--accent)" onClick={() => set({ boll: !search.boll })}>
                 BOLL
               </Chip>
-              <InfoTip topic="boll" />
+              <InfoTip topic="boll" className="mr-1" />
             </div>
             <div className="flex items-center gap-1">
               <Segmented label="副图" value={search.sub} onChange={(sub) => set({ sub })} options={SUB_OPTIONS} />
               {search.sub === 'rsi' && (
                 <>
-                  <label className="flex items-center gap-1 text-[11px] text-subtle">
+                  <label className="flex items-center gap-1 text-[12px] text-subtle">
                     周期
                     <select
                       value={search.rsi}
@@ -242,7 +248,7 @@ export function StockPage() {
         </Tip>
       </div>
 
-      <div ref={chartRef} className="border-y border-line bg-panel">
+      <div ref={chartRef} className="mx-5 overflow-hidden rounded-lg bg-panel inset-ring inset-ring-line">
         {search.chart === 'kline' ? (
           bars.isError && !bars.data ? (
             <ErrorState error={bars.error} title="日线加载失败" onRetry={() => bars.refetch()} className="py-24" />
@@ -289,7 +295,7 @@ export function StockPage() {
         )}
       </div>
 
-      <div ref={tabsRef} role="tablist" aria-label="个股分区" className="scroll-mt-12 flex h-10 items-stretch gap-1 border-b border-line px-3">
+      <div ref={tabsRef} role="tablist" aria-label="个股分区" className="mx-5 mt-8 flex h-11 scroll-mt-[64px] items-stretch gap-6 border-b border-line">
         {TABS.map((tab) => (
           <button
             key={tab}
@@ -300,15 +306,15 @@ export function StockPage() {
             aria-controls="stock-tabpanel"
             onClick={() => openTab(tab)}
             className={cn(
-              '-mb-px cursor-pointer border-b-2 px-2.5 text-[13px] transition-colors',
-              search.tab === tab ? 'border-accent font-medium text-fg' : 'border-transparent text-muted hover:text-fg',
+              '-mb-px cursor-pointer border-b-[3px] text-[15px] transition-colors',
+              search.tab === tab ? 'border-accent font-semibold text-fg' : 'border-transparent text-muted hover:text-fg',
             )}
           >
             {TAB_LABELS[tab]}
           </button>
         ))}
       </div>
-      <div role="tabpanel" id="stock-tabpanel" aria-labelledby={`tab-${search.tab}`} className="min-h-[320px]">
+      <div role="tabpanel" id="stock-tabpanel" aria-labelledby={`tab-${search.tab}`} className="mx-1 mb-12 min-h-[320px]">
         {search.tab === 'signals' && <SignalsTab market={market} symbol={symbol} rsi={search.rsi} />}
         {search.tab === 'financials' && <FinancialsTab market={market} symbol={symbol} currency={currency} apiCurrency={apiCurrency} />}
         {search.tab === 'peers' && <PeersTab market={market} symbol={symbol} />}

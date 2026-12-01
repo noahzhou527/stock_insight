@@ -29,11 +29,11 @@ function ReportTable({ title, periods, currency, market }: { title: string; peri
   const metrics = METRICS.filter((m) => periods.some((p) => isNum(p.values[m.key])))
   return (
     <div className="min-w-0">
-      <h3 className="mb-1.5 text-[13px] font-semibold">{title}</h3>
+      <h3 className="mb-2 text-[14px] font-semibold">{title}</h3>
       {periods.length === 0 ? (
-        <EmptyState title="暂未读取到可展示的报告" className="rounded-md border border-line bg-panel" />
+        <EmptyState title="暂未读取到可展示的报告" className="rounded-lg border border-line bg-panel" />
       ) : (
-        <div className="overflow-x-auto rounded-md border border-line bg-panel">
+        <div className="overflow-x-auto rounded-lg border border-line bg-panel">
           <table className="w-full border-separate border-spacing-0 text-[13px]">
             <thead>
               <tr>
@@ -95,7 +95,7 @@ export function FinancialsTab({ market, symbol, currency, apiCurrency }: { marke
   return (
     <section className="space-y-4 p-4" aria-label="财务报表">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h2 className="text-[14px] font-semibold">年度与季度财务报告</h2>
+        <h2 className="text-[16px] font-semibold">年度与季度财务报告</h2>
         <span className="text-[12px] text-subtle">
           {fx
             ? `金额与每股收益按参考汇率换算为 ${fx.to}（1 ${fx.from} = ${fx.rate.toPrecision(4)} ${fx.to}）`
@@ -109,14 +109,14 @@ export function FinancialsTab({ market, symbol, currency, apiCurrency }: { marke
 
       {market === 'CN' && (
         <div className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-md border border-line bg-panel p-3">
+          <div className="rounded-lg border border-line bg-panel p-4">
             {chartAnnual.length ? (
               <GroupedBars title="年报：营收与净利润" categories={chartAnnual.map((p) => periodLabel(p, market))} series={bars(chartAnnual)} format={barLabel(currency)} />
             ) : (
               <EmptyState title="暂无年报" />
             )}
           </div>
-          <div className="rounded-md border border-line bg-panel p-3">
+          <div className="rounded-lg border border-line bg-panel p-4">
             {chartQuarters.length ? (
               <>
                 <GroupedBars title="季报趋势（累计口径）" categories={chartQuarters.map((p) => periodLabel(p, market))} series={bars(chartQuarters)} format={barLabel(currency)} />

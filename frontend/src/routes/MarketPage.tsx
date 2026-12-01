@@ -25,10 +25,10 @@ const MARKETS: { value: Market; label: string }[] = [
 function IndexCard({ card, market, selected, onSelect }: { card: Card; market: Market; selected: boolean; onSelect: () => void }) {
   if (card.error && card.price == null) {
     return (
-      <div className="flex min-h-[132px] flex-col gap-1 rounded-md border border-line bg-panel p-3">
+      <div className="flex min-h-[168px] flex-col gap-1 rounded-lg border border-line bg-panel p-4">
         <div className="flex items-baseline gap-2">
-          <span className="text-[13px] font-medium">{card.name}</span>
-          <span className="num text-[11px] text-subtle">{card.display_code}</span>
+          <span className="text-[14px] font-semibold">{card.name}</span>
+          <span className="fig-narrow text-[12px] text-subtle">{card.display_code}</span>
         </div>
         <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">
           <AlertTriangle className="h-4 w-4 text-warn" aria-hidden />
@@ -44,13 +44,13 @@ function IndexCard({ card, market, selected, onSelect }: { card: Card; market: M
       onClick={onSelect}
       aria-pressed={selected}
       className={cn(
-        'flex min-h-[132px] cursor-pointer flex-col gap-1.5 rounded-md border bg-panel p-3 text-left transition-colors',
-        selected ? 'border-accent/60 shadow-[inset_0_0_0_1px_var(--accent)]' : 'border-line hover:border-line-strong',
+        'flex min-h-[168px] w-full cursor-pointer flex-col gap-1 rounded-lg border bg-panel p-4 text-left transition-colors',
+        selected ? 'border-line-strong shadow-[inset_0_3px_0_var(--ink-fill)]' : 'border-line hover:border-line-strong',
       )}
     >
       <div className="flex w-full items-baseline gap-2">
-        <span className="text-[13px] font-medium">{card.name}</span>
-        <span className="num text-[11px] text-subtle">{card.display_code}</span>
+        <span className="text-[14px] font-semibold">{card.name}</span>
+        <span className="fig-narrow text-[12px] text-subtle">{card.display_code}</span>
         <span className="flex-1" />
         {card.error && (
           <Tip content={card.error.message}>
@@ -58,31 +58,30 @@ function IndexCard({ card, market, selected, onSelect }: { card: Card; market: M
           </Tip>
         )}
       </div>
-      <ChangeText value={card.change} className="text-[22px] leading-tight font-semibold">
-        {formatPrice(card.price, 'CNY')}
-      </ChangeText>
-      <ChangeText value={card.change} className="text-[13px]">
-        {formatSigned(card.change, 2)}　{formatPct(card.change_pct)}
+      <span className="fig-wide mt-2 text-[28px] leading-none font-semibold text-fg">{formatPrice(card.price, 'CNY')}</span>
+      <ChangeText value={card.change} className="fig-narrow flex gap-3 text-[15px] font-medium">
+        <span>{formatSigned(card.change, 2)}</span>
+        <span>{formatPct(card.change_pct)}</span>
       </ChangeText>
       {market === 'CN' && (
-        <div className="num space-y-0.5 text-[11px] text-muted">
+        <div className="mt-1 space-y-0.5 text-[12px] text-muted">
           <div>
-            成交额 <span className="text-fg">{formatAmount(card.amount, 'CN')}</span>
+            成交额 <span className="fig-narrow text-fg">{formatAmount(card.amount, 'CN')}</span>
             {card.amount_change_pct != null && (
               <span className="ml-1">
-                较上日 <ChangeText value={card.amount_change_pct}>{formatPct(card.amount_change_pct, 1)}</ChangeText>
+                较上日 <ChangeText value={card.amount_change_pct} className="fig-narrow">{formatPct(card.amount_change_pct, 1)}</ChangeText>
               </span>
             )}
           </div>
           {card.constituents && (
             <div>
-              成分股 <span className="text-up">涨 {card.constituents.up}</span> · <span className="text-down">跌 {card.constituents.down}</span> · 平 {card.constituents.flat}
+              成分股 <span className="fig-narrow text-up">涨 {card.constituents.up}</span>　<span className="fig-narrow text-down">跌 {card.constituents.down}</span>　<span className="fig-narrow">平 {card.constituents.flat}</span>
             </div>
           )}
         </div>
       )}
-      <div className="mt-auto text-[11px] text-subtle">
-        {card.trade_date ?? DASH} · {card.source ?? DASH}
+      <div className="mt-auto pt-2 text-[11.5px] text-subtle">
+        <span className="fig-narrow">{card.trade_date ?? DASH}</span>　{card.source ?? DASH}
       </div>
     </button>
   )
@@ -90,13 +89,13 @@ function IndexCard({ card, market, selected, onSelect }: { card: Card; market: M
 
 function Breadth({ breadth, market }: { breadth: Schemas['BreadthOut']; market: Market }) {
   return (
-    <section className="rounded-md border border-line bg-panel p-3" aria-label="涨跌家数">
-      <header className="mb-2 flex flex-wrap items-center gap-2">
-        <h2 className="text-[13px] font-semibold">{market === 'CN' ? '全 A 涨跌家数' : '美股涨跌家数'}</h2>
-        {!breadth.full_market && <span className="rounded border border-warn/40 bg-warn-weak px-1.5 text-[11px] text-warn">非全市场</span>}
-        <span className="text-[12px] text-subtle">
+    <section className="rounded-lg border border-line bg-panel p-5" aria-label="涨跌家数">
+      <header className="mb-4 flex flex-wrap items-center gap-2.5">
+        <h2 className="text-[15px] font-semibold">{market === 'CN' ? '全 A 涨跌家数' : '美股涨跌家数'}</h2>
+        {!breadth.full_market && <span className="rounded bg-warn-weak px-1.5 text-[11.5px] text-warn">非全市场</span>}
+        <span className="text-[12.5px] text-subtle">
           {breadth.source}
-          {breadth.total != null && ` · 共 ${breadth.total.toLocaleString('en-US')} 只`}
+          {breadth.total != null && `，共 ${breadth.total.toLocaleString('en-US')} 只`}
         </span>
         <div className="flex-1" />
         {/* 回退时数据来自本地股票池，徽标的来源以 breadth.source 为准 */}
@@ -107,7 +106,7 @@ function Breadth({ breadth, market }: { breadth: Schemas['BreadthOut']; market: 
       ) : (
         <div className="py-2 text-[12px] text-muted">{breadth.error?.message ?? '暂无涨跌家数'}</div>
       )}
-      {breadth.meta?.note && <p className="mt-2 text-[12px] text-subtle">{breadth.meta.note}</p>}
+      {breadth.meta?.note && <p className="mt-3 text-[12px] text-subtle">{breadth.meta.note}</p>}
     </section>
   )
 }
@@ -130,13 +129,13 @@ function IndexIntradayPanel({ market, card }: { market: Market; card: Card }) {
   const height = useHeight(ref)
   const data = query.data
   return (
-    <section ref={ref} className="rounded-md border border-line bg-panel" aria-label="指数分时">
-      <header className="flex flex-wrap items-center gap-2 px-3 pt-3 pb-2">
-        <h2 className="text-[13px] font-semibold">{card.name} 分时</h2>
+    <section ref={ref} className="overflow-hidden rounded-lg border border-line bg-panel" aria-label="指数分时">
+      <header className="flex flex-wrap items-center gap-2.5 px-5 pt-4 pb-3">
+        <h2 className="text-[15px] font-semibold">{card.name} 分时</h2>
         {data && (
-          <span className="num text-[12px] text-subtle">
+          <span className="fig-narrow text-[12.5px] text-subtle">
             {data.trade_date}
-            {market !== 'CN' && ' · 最近一个交易日'}
+            {market !== 'CN' && '，最近一个交易日'}
           </span>
         )}
         <div className="flex-1" />
@@ -177,8 +176,8 @@ export function MarketPage() {
 
   return (
     <div data-market={market} className="min-w-0 pb-10">
-      <PageHeader title="市场概览">
-        <div className="inline-flex rounded-md border border-line bg-panel p-0.5" role="tablist" aria-label="市场">
+      <PageHeader title="市场概览" sub="主要指数、涨跌家数与指数分时。点指数卡片切换下方分时。">
+        <div className="inline-flex rounded-md bg-raised p-[3px] inset-ring inset-ring-line" role="tablist" aria-label="市场">
           {MARKETS.map((m) => (
             <Link
               key={m.value}
@@ -187,8 +186,8 @@ export function MarketPage() {
               role="tab"
               aria-selected={m.value === market}
               className={cn(
-                'h-6 rounded-[5px] px-2.5 text-[12px] leading-6 font-medium',
-                m.value === market ? 'bg-raised text-fg shadow-[inset_0_0_0_1px_var(--line-strong)]' : 'text-muted hover:text-fg',
+                'h-[26px] rounded-[4px] px-3 text-[12.5px] leading-[26px] font-medium',
+                m.value === market ? 'bg-ink text-ink-on' : 'text-muted hover:text-fg',
               )}
             >
               {m.label}
@@ -199,18 +198,18 @@ export function MarketPage() {
         <RefreshButton body={{ target: 'market', market }} invalidate={[['market', market]]} tip="只刷新这个市场的指数与涨跌家数" />
       </PageHeader>
 
-      <div className="space-y-3 px-4">
+      <div className="space-y-4 px-5">
         {query.isError && !query.data ? (
-          <ErrorState error={query.error} title="市场概览加载失败" onRetry={() => query.refetch()} className="rounded-md border border-line bg-panel" />
+          <ErrorState error={query.error} title="市场概览加载失败" onRetry={() => query.refetch()} className="rounded-lg border border-line bg-panel" />
         ) : !query.data ? (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-3">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
             {Array.from({ length: market === 'CN' ? 5 : market === 'US' ? 4 : 1 }, (_, i) => (
-              <Skeleton key={i} className="h-[132px]" />
+              <Skeleton key={i} className="h-[168px]" />
             ))}
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-3" role="list" aria-label="指数">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4" role="list" aria-label="指数">
               {cards.map((card) => (
                 <div role="listitem" key={card.symbol}>
                   <IndexCard

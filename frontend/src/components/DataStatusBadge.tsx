@@ -14,12 +14,12 @@ const LABEL: Record<Meta['freshness'], string> = {
 }
 
 const TONE: Record<Meta['freshness'], string> = {
-  live: 'text-accent border-accent/30 bg-accent-weak',
-  closed: 'text-muted border-line bg-panel',
-  provisional: 'text-accent border-accent/30 bg-accent-weak',
-  fallback: 'text-warn border-warn/30 bg-warn-weak',
-  cached: 'text-warn border-warn/30 bg-warn-weak',
-  demo: 'text-error border-error/30 bg-error-weak',
+  live: 'text-accent bg-accent-weak',
+  closed: 'text-muted bg-raised inset-ring inset-ring-line',
+  provisional: 'text-accent bg-accent-weak',
+  fallback: 'text-warn bg-warn-weak',
+  cached: 'text-warn bg-warn-weak',
+  demo: 'text-error bg-error-weak',
 }
 
 function asOfText(asOf: Meta['as_of']): string | null {
@@ -64,14 +64,14 @@ export function DataStatusBadge({ meta, className, compact = false }: { meta: Me
       <span
         tabIndex={0}
         className={cn(
-          'inline-flex h-5 cursor-default items-center gap-1.5 rounded border px-1.5 text-[11px] font-medium whitespace-nowrap',
+          'inline-flex h-6 cursor-default items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-medium whitespace-nowrap',
           TONE[meta.freshness],
           className,
         )}
       >
         {meta.freshness === 'live' && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" aria-hidden />}
-        {!compact && meta.source && meta.freshness !== 'fallback' && <span className="text-muted">{meta.source}</span>}
-        {!compact && asOf && meta.freshness !== 'cached' && <span className="num text-muted">{asOf}</span>}
+        {!compact && meta.source && meta.freshness !== 'fallback' && <span className="font-normal opacity-80">{meta.source}</span>}
+        {!compact && asOf && meta.freshness !== 'cached' && <span className="fig-narrow font-normal opacity-80">{asOf}</span>}
         <span>{freshnessLabel(meta)}</span>
       </span>
     </Tip>

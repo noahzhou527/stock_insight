@@ -50,11 +50,11 @@ function splitId(id: string) {
   return { market, symbol }
 }
 
-function SummaryCell({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
+function SummaryCell({ label, children, hint, lead = false }: { label: string; children: React.ReactNode; hint?: string; lead?: boolean }) {
   const body = (
-    <div className="flex min-w-0 flex-col gap-0.5 px-3 first:pl-4">
-      <span className="text-[11px] whitespace-nowrap text-subtle">{label}</span>
-      <span className="num text-[14px] whitespace-nowrap">{children}</span>
+    <div className={cn('flex min-w-0 shrink-0 flex-col justify-end gap-1 border-l border-line px-5 first:border-l-0 first:pl-0', lead && 'pr-8')}>
+      <span className="text-[12px] whitespace-nowrap text-subtle">{label}</span>
+      <span className={cn('whitespace-nowrap', lead ? 'fig-wide text-[40px] leading-none font-semibold' : 'fig-narrow text-[16px] font-medium')}>{children}</span>
     </div>
   )
   return hint ? <Tip content={hint}>{body}</Tip> : body
@@ -65,7 +65,7 @@ function StockLink({ stock }: { stock: Schemas['SummaryStock'] | null | undefine
   const { market, symbol } = splitId(stock.id)
   return (
     <Link to="/stock/$market/$symbol" params={{ market, symbol }} className="hover:underline">
-      <span className="text-fg">{stock.name ?? stock.symbol}</span> <ChangeText value={stock.change_pct}>{formatPct(stock.change_pct)}</ChangeText>
+      <span className="font-sans text-fg">{stock.name ?? stock.symbol}</span> <ChangeText value={stock.change_pct} className="fig-narrow">{formatPct(stock.change_pct)}</ChangeText>
     </Link>
   )
 }
@@ -73,12 +73,9 @@ function StockLink({ stock }: { stock: Schemas['SummaryStock'] | null | undefine
 function Summary({ data }: { data: Schemas['WatchlistQuotesResponse'] }) {
   const s = data.summary
   return (
-    <div className="flex overflow-x-auto border-y border-line bg-panel py-2 [scrollbar-width:none]" aria-label="自选汇总">
-      <SummaryCell label="自选 / 有效样本" hint="缓存、缺失与旧日期的行情不计入统计">
-        {s.total} <span className="text-subtle">/</span> {s.count}
-      </SummaryCell>
-      <SummaryCell label="等权平均涨跌幅" hint="各股涨跌幅的简单平均，不代表持仓收益">
-        <ChangeText value={s.average}>{formatPct(s.average)}</ChangeText>
+    <div className="flex items-end overflow-x-auto px-5 pb-6 [scrollbar-width:none]" aria-label="自选汇总">
+      <SummaryCell label="等权平均涨跌幅" hint="各股涨跌幅的简单平均，不代表持仓收益" lead>
+        <ChangeText value={s.average} className="fig-wide">{formatPct(s.average)}</ChangeText>
       </SummaryCell>
       <SummaryCell label="涨 / 跌 / 平">
         <span className="text-up">{s.up}</span> <span className="text-subtle">/</span> <span className="text-down">{s.down}</span> <span className="text-subtle">/</span>{' '}
@@ -91,7 +88,10 @@ function Summary({ data }: { data: Schemas['WatchlistQuotesResponse'] }) {
         <StockLink stock={s.laggard} />
       </SummaryCell>
       <SummaryCell label="相对沪深 300" hint={isNum(s.csi300_change_pct) ? `沪深 300 当日 ${formatPct(s.csi300_change_pct)}` : '沪深 300 同日行情暂不可用'}>
-        <ChangeText value={s.relative_to_csi300}>{formatSigned(s.relative_to_csi300, 2, ' 个百分点')}</ChangeText>
+        <ChangeText value={s.relative_to_csi300} className="fig-narrow">{formatSigned(s.relative_to_csi300, 2, ' 个百分点')}</ChangeText>
+      </SummaryCell>
+      <SummaryCell label="自选 / 有效样本" hint="缓存、缺失与旧日期的行情不计入统计">
+        {s.total} <span className="text-subtle">/</span> {s.count}
       </SummaryCell>
     </div>
   )
@@ -150,9 +150,9 @@ function AddForm() {
           placeholder="添加 A 股：300308 / SZ300308 / 300308.SZ"
           aria-label="添加自选代码"
           aria-invalid={Boolean(error)}
-          className="num h-7 w-[min(260px,60vw)] rounded-md border border-line bg-panel px-2 text-[13px] text-fg placeholder:text-subtle aria-[invalid=true]:border-error/60"
+          className="num h-8 w-[min(280px,60vw)] rounded-md border border-line-strong bg-panel px-2.5 text-[13px] text-fg placeholder:text-subtle aria-[invalid=true]:border-error/60"
         />
-        <Button type="submit" size="sm" variant="accent" disabled={!code.trim() || add.isPending}>
+        <Button type="submit" variant="primary" disabled={!code.trim() || add.isPending}>
           <Plus className="h-3.5 w-3.5" /> 加入
         </Button>
       </div>
@@ -223,8 +223,8 @@ export function WatchlistPage() {
         cell: ({ row }) => (
           <span className="inline-flex items-center gap-2">
             <span className="font-medium text-fg">{row.original.name ?? DASH}</span>
-            <span className="num text-[12px] text-subtle">{row.original.symbol}</span>
-            {row.original.suspended && <span className="rounded border border-warn/40 px-1 text-[10px] text-warn">停牌</span>}
+            <span className="fig-narrow text-[12.5px] text-subtle">{row.original.symbol}</span>
+            {row.original.suspended && <span className="rounded bg-warn-weak px-1.5 text-[11px] text-warn">停牌</span>}
           </span>
         ),
       },
@@ -307,25 +307,26 @@ export function WatchlistPage() {
 
   return (
     <div data-market="CN" className="min-w-0 pb-10">
-      <PageHeader title={query.data?.title ?? '自选'} sub="A 股 · 交易时段每 30 秒更新 · 等权指标不代表持仓收益">
+      <PageHeader title={query.data?.title ?? '自选'} sub="A 股自选，交易时段每 30 秒更新。等权指标不代表持仓收益。">
         <DataStatusBadge meta={query.data?.meta} />
         <RefreshButton body={{ target: 'watchlist' }} invalidate={[['watchlist']]} tip="只刷新自选行情" />
       </PageHeader>
 
       {query.isError && !query.data ? (
-        <ErrorState error={query.error} title="自选行情加载失败" onRetry={() => query.refetch()} className="border-y border-line" />
+        <ErrorState error={query.error} title="自选行情加载失败" onRetry={() => query.refetch()} className="mx-5 mb-4 rounded-lg border border-line bg-panel" />
       ) : !query.data ? (
-        <div className="flex gap-6 border-y border-line px-4 py-2.5">
-          {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-9 w-24" />
+        <div className="flex items-end gap-8 px-5 pb-6">
+          <Skeleton className="h-14 w-40" />
+          {Array.from({ length: 5 }, (_, i) => (
+            <Skeleton key={i} className="h-10 w-24" />
           ))}
         </div>
       ) : (
         <Summary data={query.data} />
       )}
-      {query.data?.meta.note && <div className="border-b border-warn/30 bg-warn-weak px-4 py-1.5 text-[12px] text-warn">{query.data.meta.note}</div>}
+      {query.data?.meta.note && <div className="mx-5 mb-3 rounded-md border-l-[3px] border-warn bg-warn-weak px-3 py-2 text-[12.5px] text-warn">{query.data.meta.note}</div>}
 
-      <div className="flex flex-wrap items-start gap-x-3 gap-y-2 px-4 pt-3 pb-2">
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-2 px-5 pb-3">
         <AddForm />
         <div className="flex-1" />
         <label className="relative flex items-center">
@@ -335,7 +336,7 @@ export function WatchlistPage() {
             onChange={(e) => setSearch({ q: e.target.value }, true)}
             placeholder="筛选名称或代码"
             aria-label="筛选自选"
-            className="h-7 w-44 rounded-md border border-line bg-panel pr-2 pl-7 text-[13px] text-fg placeholder:text-subtle"
+            className="h-8 w-48 rounded-md border border-line-strong bg-panel pr-2 pl-7 text-[13px] text-fg placeholder:text-subtle"
           />
         </label>
         <select
@@ -345,7 +346,7 @@ export function WatchlistPage() {
             const p = PRESETS[Number(e.target.value)]
             if (p) setSort(p.sort, p.dir)
           }}
-          className="h-7 cursor-pointer rounded-md border border-line bg-panel px-1.5 text-[13px] text-fg"
+          className="h-8 cursor-pointer rounded-md border border-line-strong bg-panel px-2 text-[13px] text-fg"
         >
           {!preset && <option value="">按表头排序</option>}
           {PRESETS.map((p, i) => (
@@ -357,9 +358,9 @@ export function WatchlistPage() {
         <ColumnChooser visible={visible} onChange={(ids) => updatePrefs({ watchlist_columns: ids })} />
       </div>
 
-      <div className="px-4">
+      <div className="px-5">
         {query.data && query.data.rows.length === 0 ? (
-          <EmptyState title="自选还是空的" hint="在上方输入 A 股代码加入，或在个股页点“自选”" className="rounded-md border border-line bg-panel py-16" />
+          <EmptyState title="自选还是空的" hint="在上方输入 A 股代码加入，或在个股页点“加入自选”" className="rounded-lg border border-line bg-panel py-16" />
         ) : !query.data ? (
           <Skeleton className="h-64" />
         ) : (
@@ -371,13 +372,13 @@ export function WatchlistPage() {
             onSortingChange={onSortingChange}
             columnVisibility={columnVisibility}
             onRowClick={(r) => navigate({ to: '/stock/$market/$symbol', params: { market: r.market, symbol: r.symbol } })}
-            height="calc(100vh - 260px)"
+            height="calc(100vh - 330px)"
             emptyText={`没有匹配“${search.q}”的自选`}
             label="自选行情"
           />
         )}
-        <p className={cn('mt-2 text-[12px] text-subtle', !query.data && 'invisible')}>
-          行情来源：{query.data?.meta.source ?? DASH} · 缓存、缺失与旧日期的行情不计入汇总统计
+        <p className={cn('mt-3 text-[12px] text-subtle', !query.data && 'invisible')}>
+          行情来源：{query.data?.meta.source ?? DASH}。缓存、缺失与旧日期的行情不计入汇总统计。
         </p>
       </div>
 

@@ -190,7 +190,7 @@ export function IntradayChart({ points, preClose, tradeDate, sessions, market, c
   return (
     <div className="flex flex-col" style={{ height }}>
       {/* Legend in its own row above the plot so it never covers the axis labels */}
-      <div className="flex min-h-8 shrink-0 flex-wrap items-center gap-x-5 gap-y-1 px-3 py-1.5 text-[12px]">
+      <div className="flex min-h-8 shrink-0 flex-wrap items-center gap-x-5 gap-y-1 border-b border-line px-4 py-2 text-[12.5px]">
         {shown && (
           <>
             <span className="num text-muted">{shown.time.slice(11, 16)}</span>
